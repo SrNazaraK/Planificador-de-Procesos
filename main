@@ -1,0 +1,21 @@
+#include <iostream>
+#include <fstream>
+#include <sstream>
+#include <vector>
+#include <string>
+#include <algorithm>
+#include <iomanip>
+using namespace std;
+
+class Task {
+public:
+    string name;
+    int arrival;
+    int burst;
+    int completion = 0;
+    int turnaround = 0;
+    int waiting = 0;
+    double penalty_idx = 0.0;
+
+    Task(string n, int a, int b) : name(n), arrival(a), burst(b) {}
+};
