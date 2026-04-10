@@ -19,3 +19,15 @@ public:
 
     Task(string n, int a, int b) : name(n), arrival(a), burst(b) {}
 };
+
+// Este es el gestor de planificación, ya lo tenía hecho
+class Scheduler {
+private:
+    vector<Task> job_list;
+
+    void update_metrics(Task &p) {
+        p.turnaround = p.completion - p.arrival;
+        // Se mantiene la fórmula T * t solicitada
+        p.waiting = p.turnaround * p.burst; 
+        p.penalty_idx = (p.turnaround > 0) ? (double)p.burst / p.turnaround : 0.0;
+    }
