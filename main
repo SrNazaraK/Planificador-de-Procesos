@@ -7,6 +7,7 @@
 #include <iomanip>
 using namespace std;
 
+// Entidad proceso
 class Task {
 public:
     string name;
@@ -30,4 +31,17 @@ private:
         // Se mantiene la fórmula T * t solicitada
         p.waiting = p.turnaround * p.burst; 
         p.penalty_idx = (p.turnaround > 0) ? (double)p.burst / p.turnaround : 0.0;
+    }
+
+    public:
+    void import_csv(const string &path) {
+        ifstream file(path);
+        string line, col_id, col_a, col_b;
+        while (getline(file, line)) {
+            if (line.empty()) continue;
+            stringstream ss(line);
+            if (getline(ss, col_id, ',') && getline(ss, col_a, ',') && getline(ss, col_b, ',')) {
+                job_list.emplace_back(col_id, stoi(col_a), stoi(col_b));
+            }
+        }
     }
