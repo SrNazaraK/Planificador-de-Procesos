@@ -77,3 +77,32 @@ private:
         out << foot;
         out.close();
     }
+
+    vector<Task> run_non_preemptive(bool use_lifo) {
+        vector<Task> results = job_list;
+        int total = results.size();
+        vector<bool> processed(total, false);
+        int time_tracker = 0, count = 0;
+
+        while (count < total) {
+            int target = -1;
+            if (use_lifo) {
+                for (int i = total - 1; i >= 0; --i)
+                    if (!processed[i] && results[i].arrival <= time_tracker) { target = i; break; }
+            } else {
+                for (int i = 0; i < total; ++i)
+                    if (!processed[i] && results[i].arrival <= time_tracker) { target = i; break; }
+            }
+
+            if (target != -1) {
+                processed[target] = true;
+                time_tracker += results[target].burst;
+                results[target].completion = time_tracker;
+                update_metrics(results[target]);
+                count++;
+            } else {
+                time_tracker++;
+            }
+        }
+        return results;
+    }
