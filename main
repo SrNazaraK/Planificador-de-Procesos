@@ -45,3 +45,35 @@ private:
             }
         }
     }
+
+    void report(string label, const vector<Task> &tasks, double exec_time, double &avgI) {
+        ofstream out("resultados.txt", ios::app);
+        double sT = 0, sE = 0, sI = 0;
+        
+        string header = "\n>>> " + label + " <<<\n";
+        string info_time = "Tiempo de calculo: " + to_string(exec_time) + " ms\n";
+        string table_h = "ID\tTI\tT\tTF\tTR\tTW\tI\n------------------------------------------------------------\n";
+
+        cout << header << info_time << table_h;
+        out << header << info_time << table_h;
+
+        for (const auto &p : tasks) {
+            stringstream ss;
+            ss << p.name << "\t" << p.arrival << "\t" << p.burst << "\t" 
+               << p.completion << "\t" << p.turnaround << "\t" << p.waiting 
+               << "\t" << fixed << setprecision(4) << p.penalty_idx << "\n";
+            
+            cout << ss.str();
+            out << ss.str();
+            
+            sT += p.turnaround; sE += p.waiting; sI += p.penalty_idx;
+        }
+        
+        double n = tasks.size();
+        avgI = sI / n;
+        string foot = "PROMEDIOS: TR=" + to_string(sT/n) + " | TW=" + to_string(sE/n) + " | I=" + to_string(avgI) + "\n";
+        
+        cout << foot;
+        out << foot;
+        out.close();
+    }
