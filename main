@@ -5,6 +5,7 @@
 #include <string>
 #include <algorithm>
 #include <iomanip>
+
 using namespace std;
 
 // Entidad proceso
@@ -21,19 +22,18 @@ public:
     Task(string n, int a, int b) : name(n), arrival(a), burst(b) {}
 };
 
-// Este es el gestor de planificación, ya lo tenía hecho
+// Gestor de planificación
 class Scheduler {
 private:
     vector<Task> job_list;
 
     void update_metrics(Task &p) {
         p.turnaround = p.completion - p.arrival;
-        // Se mantiene la fórmula T * t solicitada
         p.waiting = p.turnaround * p.burst; 
         p.penalty_idx = (p.turnaround > 0) ? (double)p.burst / p.turnaround : 0.0;
     }
 
-    public:
+public:
     void import_csv(const string &path) {
         ifstream file(path);
         string line, col_id, col_a, col_b;
@@ -46,36 +46,22 @@ private:
         }
     }
 
-    void report(string label, const vector<Task> &tasks, double exec_time, double &avgI) {
-        ofstream out("resultados.txt", ios::app);
+    void display(string label, const vector<Task> &tasks, double &avgI) {
         double sT = 0, sE = 0, sI = 0;
+        cout << "\n>>> " << label << " <<<\n";
+        cout << "ID\tTI\tT\tTF\tTR\tTW\tI\n";
+        cout << "------------------------------------------------------------\n";
         
-        string header = "\n>>> " + label + " <<<\n";
-        string info_time = "Tiempo de calculo: " + to_string(exec_time) + " ms\n";
-        string table_h = "ID\tTI\tT\tTF\tTR\tTW\tI\n------------------------------------------------------------\n";
-
-        cout << header << info_time << table_h;
-        out << header << info_time << table_h;
-
         for (const auto &p : tasks) {
-            stringstream ss;
-            ss << p.name << "\t" << p.arrival << "\t" << p.burst << "\t" 
-               << p.completion << "\t" << p.turnaround << "\t" << p.waiting 
-               << "\t" << fixed << setprecision(4) << p.penalty_idx << "\n";
-            
-            cout << ss.str();
-            out << ss.str();
-            
+            cout << p.name << "\t" << p.arrival << "\t" << p.burst << "\t" 
+                 << p.completion << "\t" << p.turnaround << "\t" << p.waiting 
+                 << "\t" << fixed << setprecision(4) << p.penalty_idx << endl;
             sT += p.turnaround; sE += p.waiting; sI += p.penalty_idx;
         }
         
         double n = tasks.size();
         avgI = sI / n;
-        string foot = "PROMEDIOS: TR=" + to_string(sT/n) + " | TW=" + to_string(sE/n) + " | I=" + to_string(avgI) + "\n";
-        
-        cout << foot;
-        out << foot;
-        out.close();
+        cout << "PROMEDIOS: TR=" << (sT/n) << " | TW=" << (sE/n) << " | I=" << avgI << endl;
     }
 
     vector<Task> run_non_preemptive(bool use_lifo) {
@@ -86,6 +72,7 @@ private:
 
         while (count < total) {
             int target = -1;
+            
             if (use_lifo) {
                 for (int i = total - 1; i >= 0; --i)
                     if (!processed[i] && results[i].arrival <= time_tracker) { target = i; break; }
@@ -101,8 +88,59 @@ private:
                 update_metrics(results[target]);
                 count++;
             } else {
-                time_tracker++;
+                time_tracker++; // Avance simple del reloj
             }
         }
         return results;
     }
+
+    vector<Task> run_rr(int q) {
+        vector<Task> results = job_list;
+        int n = results.size();
+        vector<int> rem_time(n);
+        for(int i=0; i<n; ++i) rem_time[i] = results[i].burst;
+
+        int time_tracker = 0, finished = 0;
+        while (finished < n) {
+            bool idle = true;
+            for (int i = 0; i < n; ++i) {
+                if (results[i].arrival <= time_tracker && rem_time[i] > 0) {
+                    idle = false;
+                    int chunk = min(q, rem_time[i]);
+                    rem_time[i] -= chunk;
+                    time_tracker += chunk;
+
+                    if (rem_time[i] == 0) {
+                        results[i].completion = time_tracker;
+                        update_metrics(results[i]);
+                        finished++;
+                    }
+                }
+            }
+            if (idle) time_tracker++;
+        }
+        return results;
+    }
+};
+
+int main() {
+    int q_val;
+    cout << "Quantum: ";
+    cin >> q_val;
+
+    Scheduler engine;
+    engine.import_csv("data/Datos.csv");
+
+    double iF, iL, iR;
+    engine.display("PLANIFICACION FIFO", engine.run_non_preemptive(false), iF);
+    engine.display("PLANIFICACION LIFO", engine.run_non_preemptive(true), iL);
+    engine.display("PLANIFICACION ROUND ROBIN", engine.run_rr(q_val), iR);
+
+    cout << "\n****************************************\n";
+    double top = max({iF, iL, iR});
+    string winner = (top == iF) ? "FIFO" : (top == iR) ? "Round Robin" : "LIFO";
+    cout << "GANADOR POR INDICE I: " << winner << " (" << top << ")" << endl;
+    cout << "****************************************\n";
+
+    return 0;
+}
