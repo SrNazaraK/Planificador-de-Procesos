@@ -1,6 +1,6 @@
 
 RESULTADOS FIFO
-Tiempo de ejecucion del calculo: 0.014000 ms
+Tiempo de ejecucion del calculo: 0.018000 ms
 | Proceso | ti | t  | tf | T  | E  |   I    |
 ------------------------------------------------
 | A       |  2 |  1 |  3 |  1 |  0 | 1.0000 |
@@ -18,7 +18,7 @@ Tiempo de ejecucion del calculo: 0.014000 ms
 Promedios -> T=28.4167  E=21.9167  I=0.3855
 
 RESULTADOS LIFO
-Tiempo de ejecucion del calculo: 0.008000 ms
+Tiempo de ejecucion del calculo: 0.011000 ms
 | Proceso | ti | t  | tf | T  | E  |   I    |
 ------------------------------------------------
 | A       |  2 |  1 |  3 |  1 |  0 | 1.0000 |
@@ -36,7 +36,7 @@ Tiempo de ejecucion del calculo: 0.008000 ms
 Promedios -> T=37.6667  E=31.1667  I=0.3796
 
 RESULTADOS ROUND ROBIN
-Tiempo de ejecucion del calculo: 0.014000 ms
+Tiempo de ejecucion del calculo: 0.009000 ms
 | Proceso | ti | t  | tf | T  | E  |   I    |
 ------------------------------------------------
 | A       |  2 |  1 |  3 |  1 |  0 | 1.0000 |
