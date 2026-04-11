@@ -103,7 +103,6 @@ vector<Proceso> scheduleNonPreemptive(const vector<Proceso> &proc, bool lifo) {
         done[idx] = true;
         res[idx].tf = clk + proc[idx].t;
         res[idx].T  = res[idx].tf - proc[idx].ti;
-        // CORRECCIÓN AQUÍ: E = T - t
         res[idx].E  = res[idx].T - proc[idx].t; 
         res[idx].I  = res[idx].T > 0 ? double(proc[idx].t) / res[idx].T : 0.0;
         clk = res[idx].tf;
