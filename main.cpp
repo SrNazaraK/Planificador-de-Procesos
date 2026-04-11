@@ -131,7 +131,6 @@ vector<Proceso> roundRobin(vector<Proceso> proc, int quantum) {
                 if (rem[i] == 0) {
                     proc[i].tf = clk;
                     proc[i].T  = proc[i].tf - proc[i].ti;
-                    // CORRECCIÓN AQUÍ: E = T - t
                     proc[i].E  = proc[i].T - proc[i].t;
                     proc[i].I  = proc[i].T > 0 ? double(proc[i].t) / proc[i].T : 0.0;
                     ++finished;
