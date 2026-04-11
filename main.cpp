@@ -7,7 +7,7 @@
 #include <limits>
 #include <algorithm>
 #include <filesystem>
-#include <chrono> // Añadido para medir tiempo real
+#include <chrono> // Mide en tiempo real
 
 using namespace std;
 using namespace std::chrono;
@@ -107,7 +107,7 @@ vector<Proceso> scheduleNonPreemptive(const vector<Proceso> &proc, bool lifo) {
         done[idx] = true;
         res[idx].tf = clk + proc[idx].t;
         res[idx].T  = res[idx].tf - proc[idx].ti;
-        res[idx].E  = res[idx].T  * proc[idx].t;
+        res[idx].E  = res[idx].T  - proc[idx].t;
         res[idx].I  = res[idx].T > 0 ? double(proc[idx].t) / res[idx].T : 0.0;
         clk = res[idx].tf;
         ++finished;
@@ -134,7 +134,7 @@ vector<Proceso> roundRobin(vector<Proceso> proc, int quantum) {
                 if (rem[i] == 0) {
                     proc[i].tf = clk;
                     proc[i].T  = proc[i].tf - proc[i].ti;
-                    proc[i].E  = proc[i].T  * proc[i].t;
+                    proc[i].E  = proc[i].T  - proc[i].t;
                     proc[i].I  = proc[i].T  > 0 ? double(proc[i].t) / proc[i].T : 0.0;
                     ++finished;
                 }
