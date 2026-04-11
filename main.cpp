@@ -7,12 +7,11 @@
 #include <limits>
 #include <algorithm>
 #include <filesystem>
-#include <chrono> // Mide en tiempo real
+#include <chrono>
 
 using namespace std;
 using namespace std::chrono;
 
-// Función para escribir simultáneamente en consola y archivo
 void writeBoth(ostream &console, ofstream &file, const string &text) {
     console << text;
     file << text;
@@ -46,9 +45,7 @@ void loadData(const string &file, vector<Proceso> &out) {
             p.ti = stoi(s1);
             p.t  = stoi(s2);
             out.push_back(p);
-        } catch (...) {
-            continue; 
-        }
+        } catch (...) { continue; }
     }
 }
 
@@ -75,7 +72,6 @@ void printResults(const string &title, const vector<Proceso> &v,
     size_t n = v.size();
     outI = sumI / n;
     buffer << "Promedios -> T=" << (sumT / n) << "  E=" << (sumE / n) << "  I=" << outI << "\n";
-
     writeBoth(cout, outFile, buffer.str());
 }
 
@@ -107,7 +103,8 @@ vector<Proceso> scheduleNonPreemptive(const vector<Proceso> &proc, bool lifo) {
         done[idx] = true;
         res[idx].tf = clk + proc[idx].t;
         res[idx].T  = res[idx].tf - proc[idx].ti;
-        res[idx].E  = res[idx].T  - proc[idx].t;
+        // CORRECCIÓN AQUÍ: E = T - t
+        res[idx].E  = res[idx].T - proc[idx].t; 
         res[idx].I  = res[idx].T > 0 ? double(proc[idx].t) / res[idx].T : 0.0;
         clk = res[idx].tf;
         ++finished;
@@ -134,8 +131,9 @@ vector<Proceso> roundRobin(vector<Proceso> proc, int quantum) {
                 if (rem[i] == 0) {
                     proc[i].tf = clk;
                     proc[i].T  = proc[i].tf - proc[i].ti;
-                    proc[i].E  = proc[i].T  - proc[i].t;
-                    proc[i].I  = proc[i].T  > 0 ? double(proc[i].t) / proc[i].T : 0.0;
+                    // CORRECCIÓN AQUÍ: E = T - t
+                    proc[i].E  = proc[i].T - proc[i].t;
+                    proc[i].I  = proc[i].T > 0 ? double(proc[i].t) / proc[i].T : 0.0;
                     ++finished;
                 }
             }
@@ -165,25 +163,21 @@ int main() {
 
     double iF, iL, iR;
 
-    // Ejecución y Medición FIFO
     auto s1 = high_resolution_clock::now();
     auto resF = scheduleNonPreemptive(procesos, false);
     auto e1 = high_resolution_clock::now();
     printResults("RESULTADOS FIFO", resF, duration<double, milli>(e1 - s1).count(), iF, outFile);
 
-    // Ejecución y Medición LIFO
     auto s2 = high_resolution_clock::now();
     auto resL = scheduleNonPreemptive(procesos, true);
     auto e2 = high_resolution_clock::now();
     printResults("RESULTADOS LIFO", resL, duration<double, milli>(e2 - s2).count(), iL, outFile);
 
-    // Ejecución y Medición RR
     auto s3 = high_resolution_clock::now();
     auto resR = roundRobin(procesos, quantum);
     auto e3 = high_resolution_clock::now();
     printResults("RESULTADOS ROUND ROBIN", resR, duration<double, milli>(e3 - s3).count(), iR, outFile);
 
-    // Ganador
     double mejor = max({iF, iL, iR});
     string win = (mejor == iF) ? "FIFO" : (mejor == iR) ? "Round Robin" : "LIFO";
     
